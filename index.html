@@ -94,6 +94,15 @@
     footer{border-top:1px solid rgba(255,255,255,.06);padding:30px 0;color:var(--muted)}
     .social{display:flex;gap:10px}
     .social a{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
+    .assistant-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    @media (max-width: 900px){.assistant-wrap{grid-template-columns:1fr}}
+    .assistant-card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:20px}
+    .assistant-chat{display:flex;flex-direction:column;gap:10px;height:280px;overflow:auto;padding-right:6px}
+    .bubble{max-width:90%;padding:10px 12px;border-radius:14px;line-height:1.35}
+    .bubble.user{margin-left:auto;background:rgba(124,92,255,.25);border:1px solid rgba(124,92,255,.45)}
+    .bubble.bot{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+    .assistant-input{display:flex;gap:10px;margin-top:12px}
+    .assistant-input input{flex:1}
   </style>
 </head>
 <body>
@@ -275,6 +284,37 @@
         </form>
       </div>
     </section>
+
+    <!-- AI PA -->
+    <section id="assistant" aria-labelledby="assistantTitle">
+      <div class="container">
+        <div class="sec-head">
+          <h2 id="assistantTitle">AI Personal Assistant</h2>
+          <span class="tag">Plan · write · organize</span>
+        </div>
+        <div class="assistant-wrap">
+          <article class="assistant-card">
+            <h3 style="margin-top:0">What it can do</h3>
+            <p class="muted">Use this lightweight assistant to brainstorm campaign ideas, draft outreach copy, summarize goals, and turn rough tasks into action plans.</p>
+            <ul class="muted" style="padding-left:18px;line-height:1.6">
+              <li>Draft marketing copy for ads, email, and social</li>
+              <li>Break goals into step-by-step plans</li>
+              <li>Summarize messages into next actions</li>
+            </ul>
+            <p class="muted" style="margin-bottom:0">Try prompts like: <em>"Write a launch week plan for our skincare brand"</em> or <em>"Turn this brief into a checklist."</em></p>
+          </article>
+
+          <article class="assistant-card">
+            <h3 style="margin-top:0">Chat with Zypher PA</h3>
+            <div id="assistantChat" class="assistant-chat" aria-live="polite" aria-label="Assistant conversation"></div>
+            <form class="assistant-input" id="assistantForm" onsubmit="return sendAssistantMessage(event)">
+              <input id="assistantInput" type="text" placeholder="Ask your assistant..." aria-label="Ask your assistant" required />
+              <button class="btn" type="submit">Send</button>
+            </form>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -317,6 +357,49 @@
       console.log('Form submit', data);
       msg.textContent = 'Thanks! We\'ll get back to you within 1 business day.';
       form.reset();
+      return false;
+    }
+
+    const assistantChat = document.getElementById('assistantChat');
+    const assistantInput = document.getElementById('assistantInput');
+
+    const starterPrompts = [
+      'Hi! I am your Zypher PA. I can help with planning, writing, and organizing your marketing work.',
+      'Try: "Create a 7-day content calendar for a SaaS product launch."'
+    ];
+
+    starterPrompts.forEach((text) => addAssistantBubble('bot', text));
+
+    function addAssistantBubble(role, text){
+      const bubble = document.createElement('div');
+      bubble.className = `bubble ${role}`;
+      bubble.textContent = text;
+      assistantChat.appendChild(bubble);
+      assistantChat.scrollTop = assistantChat.scrollHeight;
+    }
+
+    function buildAssistantReply(userText){
+      const text = userText.toLowerCase();
+      if(text.includes('plan') || text.includes('strategy') || text.includes('roadmap')){
+        return 'Here is a quick plan: 1) Define the target audience and goal. 2) Pick one core message and 3 supporting points. 3) Choose channels and budget. 4) Launch a small test, then optimize weekly using CTR, CPL, and conversion rate.';
+      }
+      if(text.includes('email') || text.includes('copy') || text.includes('ad')){
+        return 'Draft template: Hook with one clear benefit, add proof, then end with a direct CTA. Example CTA: "Reply YES and we will send your custom growth plan today."';
+      }
+      if(text.includes('summary') || text.includes('summarize')){
+        return 'Summary format: Goal → Challenges → Opportunities → Next 3 actions. Paste your notes and I will condense them into that structure.';
+      }
+      return 'Got it. I can help you plan, write, or summarize. Share your objective, audience, and timeline, and I will generate a focused first draft.';
+    }
+
+    function sendAssistantMessage(e){
+      e.preventDefault();
+      const userText = assistantInput.value.trim();
+      if(!userText) return false;
+      addAssistantBubble('user', userText);
+      const reply = buildAssistantReply(userText);
+      window.setTimeout(() => addAssistantBubble('bot', reply), 250);
+      e.target.reset();
       return false;
     }
   </script>
